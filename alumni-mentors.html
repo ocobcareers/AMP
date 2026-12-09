@@ -105,6 +105,11 @@
   .save:hover{color:var(--green);background:var(--green-soft)}
   .save[aria-pressed="true"]{color:#8a6508}
   .save-btn[aria-pressed="true"]{color:#8a6508;border-color:#d8b665;background:var(--gold-soft)}
+  /* Compact cards: star only, top-right corner, with room kept clear for it */
+  .card-wrap .save{left:auto;bottom:auto;right:4px;top:4px;width:44px;padding:0;justify-content:center}
+  .card-wrap .save span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .card-wrap .card-top{margin-bottom:0}
+  .card-wrap .card-id{padding-right:28px}
   .card:active{transform:translateY(0) scale(.99)}
   .card-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
   .card-id{flex:1;min-width:0}
@@ -448,12 +453,8 @@ function matches(m){
   return true;
 }
 
-const TAGS_ON_CARD = 3;
+// Cards show photo, name, role, company and a save star. Status, tags and bio are in the profile popup.
 function card(m, i){
-  const all = uniqueTags(m);
-  const tags = all.slice(0,TAGS_ON_CARD).map(t=>`<span class="tag">${esc(t)}</span>`);
-  if (all.length>TAGS_ON_CARD) tags.push(`<span class="tag more">+${all.length-TAGS_ON_CARD} more</span>`);
-  if (m.coachType) tags.unshift(`<span class="tag coach">${esc(m.coachType)} coach</span>`);
   const open = seatsLeft(m)>0, on = isSaved(m);
   return `<div class="card-wrap">
   <button type="button" class="card${open?"":" is-full"}" data-i="${i}" aria-label="${esc(m.name)}, ${esc(m.role||"Mentor")}${m.company?` at ${esc(m.company)}`:""}. ${open?"Open":"Closed"}. View profile">
@@ -463,11 +464,8 @@ function card(m, i){
         <h3 class="card-name">${esc(m.name)}</h3>
         <p class="card-role">${esc(m.role||"Mentor")}</p>
         ${m.company?`<p class="card-co">${esc(m.company)}</p>`:""}
-        ${availPill(m)}
       </div>
     </div>
-    ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
-    <div class="card-foot"><span class="readmore">View profile →</span></div>
   </button>
   <button type="button" class="save" data-save="${i}" aria-pressed="${on}" aria-label="Save ${esc(m.name)}">${saveInner(on)}</button>
 </div>`;
