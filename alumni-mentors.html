@@ -161,8 +161,15 @@
   .avail.open{background:#e3f3e8;color:#1d7a43}
   .avail.low{background:#fdf1d8;color:#9a6a00}
   .avail.full{background:#f1eeee;color:#8a5a5a}
-  .card.is-full{background:#fbfbf9}
-  .card.is-full .avatar{filter:saturate(.35)}
+  /* Closed mentors: greyed out but still readable (text stays above 4.5:1 contrast) and clickable */
+  .card.is-full{background:#f1f2f0;border-color:#e3e5e2;box-shadow:none}
+  .card.is-full .card-name,.card.is-full .card-role{color:#59625d}
+  .card.is-full .card-co,.card.is-full .readmore{color:#646c67}
+  .card.is-full .avatar{filter:grayscale(1);opacity:.55}
+  .card.is-full .tag{background:#e6e8e5;color:#5f6763}
+  .card.is-full .tag.coach{background:transparent;border-color:#9aa29d;color:#5f6763}
+  .card.is-full .card-foot{border-top-color:#e3e5e2}
+  .card-wrap:hover .card.is-full{background:#f6f7f5}
   .btn[aria-disabled="true"]{background:#e9ecea;border-color:#e9ecea;color:#7c8780;pointer-events:none}
   .m-cap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .m-cap .avail{margin:0}
