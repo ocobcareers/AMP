@@ -103,7 +103,7 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
   .card-wrap{position:relative;display:flex}
   .card-wrap > .card{flex:1}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;
         box-shadow:var(--shadow);display:flex;flex-direction:column;text-align:left;transition:transform .18s ease-out,box-shadow .18s ease-out,border-color .18s;width:100%;touch-action:manipulation}
   .card-wrap:hover .card{transform:translateY(-2px);box-shadow:0 2px 4px rgba(16,32,24,.06),0 14px 30px rgba(16,32,24,.10);border-color:#cfd8d1}
   .card-wrap:hover .save{transform:translateY(-2px)}
@@ -118,11 +118,20 @@
   .card-wrap .card-top{margin-bottom:0}
   .card-wrap .card-id{padding-right:28px}
   .card:active{transform:translateY(0) scale(.99)}
+  /* The name button stretches over the whole card, so the card is clickable but the name stays a real heading */
+  .card-link{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+  .card-link::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+  .card-link:focus-visible{outline:none}
+  .card:has(.card-link:focus-visible){outline:3px solid rgba(21,71,52,.45);outline-offset:2px}
+  /* Closed label, so status isn't shown by grey alone */
+  .card-status{display:inline-block;margin:6px 0 0;padding:2px 8px;border-radius:999px;background:#e3e5e2;color:#4f5753;font-size:12px;font-weight:600;line-height:1.4}
+  /* Shown only if the live sheet can't load and the page falls back to its saved copy */
+  .stale-note{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--gold-soft);color:#5c4a12;font-size:14px;line-height:1.45}
   .card-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
   .card-id{flex:1;min-width:0}
   .card-name{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.25;margin:0 0 3px;color:var(--ink);font-weight:600}
-  .card-role{font-size:13px;line-height:1.35;margin:0;color:var(--ink);font-weight:600}
-  .card-co{font-size:13px;line-height:1.35;margin:2px 0 0;color:var(--muted)}
+  .card-role{font-size:14px;line-height:1.35;margin:0;color:var(--ink);font-weight:600}
+  .card-co{font-size:14px;line-height:1.35;margin:2px 0 0;color:var(--muted)}
   .avatar-wrap{position:relative;width:48px;height:48px;flex:none}
   .avatar{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:600;color:#fff;overflow:hidden;
           font-family:Georgia,serif;letter-spacing:.02em}
@@ -304,6 +313,7 @@
       <div class="chips" id="chips" role="group" aria-label="Active filters"></div>
       <button type="button" class="clear" id="clear">Clear all</button>
     </div>
+    <p class="stale-note" id="stale" role="status" hidden></p>
     <div class="grid" id="grid"></div>
     <div class="empty-state" id="empty" hidden role="status">
       <b id="empty-title">No mentors match those filters</b>
@@ -313,7 +323,7 @@
   </main>
 </div>
 
-<footer>Orfalea College of Business · Alumni Mentoring Program</footer>
+<footer>Orfalea College of Business · Alumni Mentorship Program</footer>
 
 <div class="overlay" id="overlay" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-name" id="modal"></div>
@@ -356,9 +366,18 @@ function fillSelect(el, label, values){
   el.innerHTML = `<option value="">${label}</option>` + values.map(v=>`<option>${esc(v)}</option>`).join("");
 }
 const uniq = key => [...new Set(MENTORS.flatMap(m=>m[key]))].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+/* Industries are free text on the mentor form. Merge near-duplicates, and only offer
+   industries at least 2 mentors share (one-offs still show on profiles and match search). */
+const IND_ALIAS = {"aerospace":"Aerospace & Defense","aerospace / manufacturing":"Aerospace & Defense","aviation / defense":"Aerospace & Defense"};
+const fixIndustries = arr => [...new Set(arr.map(t => IND_ALIAS[t.toLowerCase()] || t))];
+function industryOptions(){
+  const n = {};
+  for (const m of MENTORS) for (const t of m.industries) n[t] = (n[t]||0) + 1;
+  return Object.keys(n).filter(t => n[t] >= 2).sort((a,b)=>a.localeCompare(b));
+}
 function fillFilters(){
   for (const [id,label,key,sk] of [["#f-ind","All industries","industries","ind"],["#f-conc","All concentrations","concentrations","conc"],["#f-aff","All affinities","affinities","aff"]]){
-    const vals = uniq(key);
+    const vals = key==="industries" ? industryOptions() : uniq(key);
     fillSelect($(id), label, vals);
     if (state[sk] && vals.includes(state[sk])) $(id).value = state[sk]; else state[sk] = "";
   }
@@ -419,7 +438,7 @@ function toMentors(rows){
     return {
       name: clean(g(r,"mentor")), role: clean(g(r,"role")), company: clean(g(r,"company")),
       domain: "", photo: "", linkedin: linkedinUrl(g(r,"linkedin")),
-      industries: list(g(r,"industries")), concentrations: list(g(r,"concentrations")),
+      industries: fixIndustries(list(g(r,"industries"))), concentrations: list(g(r,"concentrations")),
       affinities: list(g(r,"affinities")), roles: [],
       coachType: clean(g(r,"coach type")),
       bio: String(g(r,"bio")).split(/\n\s*\n/).map(clean).filter(Boolean),
@@ -429,8 +448,8 @@ function toMentors(rows){
   }).sort((a,b)=>a.name.localeCompare(b.name));
 }
 async function loadLive(){
-  if (!SHEET_CSV_URL) return;
   try{
+    if (!SHEET_CSV_URL) throw new Error("no live link");
     const res = await fetch(SHEET_CSV_URL, {cache:"no-store"});
     if (!res.ok) throw new Error(res.status);
     const fresh = toMentors(parseCSV(await res.text()));
@@ -442,12 +461,16 @@ async function loadLive(){
     fillFilters(); render(); showSavedCount();
     if (wasOpen){   // keep the open profile open, now with live data
       const j = MENTORS.findIndex(m => slug(m.name)===wasOpen);
-      if (j>=0){ lastCard = $(`.card[data-i="${j}"]`); openModal(j); } else closeProfile();
+      if (j>=0){ lastCard = $(`.card[data-i="${j}"] .card-link`); openModal(j); } else closeProfile();
     } else {        // a shared link to a mentor who is only in the live list (e.g. just added)
       const s = urlMentor(), j = s ? MENTORS.findIndex(m => slug(m.name)===s) : -1;
       if (j>=0) openModal(j);
     }
-  }catch(e){ /* keep the backup list already on screen */ }
+  }catch(e){   // keep the backup list on screen, but say it may be out of date
+    const d = new Date(SYNCED_AT).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+    $("#stale").textContent = `Live availability couldn't load, so this is the mentor list saved on ${d}. Some statuses may be out of date. Refresh to try again.`;
+    $("#stale").hidden = false;
+  }
 }
 
 function matches(m){
@@ -468,16 +491,17 @@ function matches(m){
 function card(m, i){
   const open = seatsLeft(m)>0, on = isSaved(m);
   return `<div class="card-wrap">
-  <button type="button" class="card${open?"":" is-full"}" data-i="${i}" aria-label="${esc(m.name)}, ${esc(m.role||"Mentor")}${m.company?` at ${esc(m.company)}`:""}. ${open?"Open":"Closed"}. View profile">
+  <div class="card${open?"":" is-full"}" data-i="${i}">
     <div class="card-top">
       ${avatar(m)}
       <div class="card-id">
-        <h3 class="card-name">${esc(m.name)}</h3>
+        <h3 class="card-name"><button type="button" class="card-link" aria-label="${esc(m.name)}, view profile">${esc(m.name)}</button></h3>
         <p class="card-role">${esc(m.role||"Mentor")}</p>
         ${m.company?`<p class="card-co">${esc(m.company)}</p>`:""}
+        ${open?"":`<p class="card-status">Closed</p>`}
       </div>
     </div>
-  </button>
+  </div>
   <button type="button" class="save" data-save="${i}" aria-pressed="${on}" aria-label="Save ${esc(m.name)}">${saveInner(on)}</button>
 </div>`;
 }
@@ -511,13 +535,13 @@ function render(){
   if (!list.length){
     const noneSaved = state.saved && !savedCount();
     $("#empty-title").textContent = noneSaved ? "No saved mentors yet" : "No mentors match those filters";
-    $("#empty-text").textContent = noneSaved ? "Tap Save on any mentor to keep them here while you decide." : "Try a broader keyword or remove a filter or two.";
+    $("#empty-text").textContent = noneSaved ? "Tap the star on any mentor to keep them here while you decide." : "Try a broader keyword or remove a filter or two.";
   }
   $("#count").innerHTML = list.length===MENTORS.length ? "" : `<b>${list.length}</b> of ${MENTORS.length} mentors match`;
   $("#drawer-done").textContent = `Show ${list.length} mentor${list.length===1?"":"s"}`;
   $("#st-total").textContent = MENTORS.length;
   $("#st-open").textContent = MENTORS.filter(m=>seatsLeft(m)>0).length;
-  $("#st-ind").textContent = uniq("industries").length;
+  $("#st-ind").textContent = industryOptions().length;
   $("#open-wrap").classList.toggle("on", state.open);
   $("#saved-wrap").classList.toggle("on", state.saved);
   for (const [id,k] of SELECTS) $(id).classList.toggle("active", !!state[k]);
@@ -622,7 +646,7 @@ function showProfile(i){   // opened from the grid: add a history entry so Back 
 function navModal(d){
   const j = openIdx + d;
   if (openIdx<0 || j<0 || j>=current.length) return;
-  lastCard = $(`.card[data-i="${current[j]}"]`) || lastCard;               // closing returns focus to this mentor's card
+  lastCard = $(`.card[data-i="${current[j]}"] .card-link`) || lastCard;               // closing returns focus to this mentor's card
   openModal(current[j]);
   try { history.replaceState(history.state, "", buildURL(slug(MENTORS[current[j]].name))); } catch(e){}
   const btn = $(`#modal [data-nav="${d}"]:not([disabled])`); if (btn) btn.focus();
@@ -633,7 +657,7 @@ function hideModal(){
   $("#overlay").classList.remove("open");
   $("#overlay").setAttribute("aria-hidden","true");
   document.body.style.overflow="";
-  const back = (lastCard && document.body.contains(lastCard) && lastCard !== document.body) ? lastCard : $(`.card[data-i="${openI}"]`);
+  const back = (lastCard && document.body.contains(lastCard) && lastCard !== document.body) ? lastCard : $(`.card[data-i="${openI}"] .card-link`);
   if (back) back.focus();
   openI = -1;
 }
@@ -715,6 +739,7 @@ document.addEventListener("keydown", e => { if (e.key==="Escape" && drawerOpen()
 matchMedia("(min-width:901px)").addEventListener("change", e => { if (e.matches && drawerOpen()) drawer(false); });
 $("#empty-clear").addEventListener("click", () => { clearAll(); $("#q").focus(); });
 
+for (const m of MENTORS) m.industries = fixIndustries(m.industries);   // backup list too
 readURL();
 fillFilters();
 syncControls();
