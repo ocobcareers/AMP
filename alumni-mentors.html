@@ -37,11 +37,9 @@
   .steps li{counter-increment:s;display:flex;align-items:center;gap:8px}
   .steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold-soft);color:var(--green);font-weight:700;font-size:12px;display:grid;place-items:center}
   .steps b{color:#fff;font-weight:600}
-  .linkish{background:none;border:0;padding:0;font:inherit;color:#f3d27a;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
-  .linkish:hover{color:#fff}
-  .linkish:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:2px}
   .type{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.35}
   .type b{display:block;color:#fff}
+  .type.coach-box{flex:0 1 270px}   /* both coach boxes the same width; the row already matches their height */
   .type span{color:#c7d6cc}
   /* Request card: the one call to action in the header, so it gets the gold treatment */
   .type.cta{display:flex;align-items:center;gap:14px;background:var(--gold-soft);border-color:var(--gold-soft);color:var(--green);text-decoration:none;padding:10px 16px;transition:transform .18s ease-out,box-shadow .18s ease-out}
@@ -117,21 +115,15 @@
   .switch:has(input:focus-visible){outline:3px solid rgba(21,71,52,.45);outline-offset:2px}
   .switch input:focus-visible{outline:none}
 
-  /* View tabs + industry bubbles */
-  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  /* View tabs, with Sort on the same line */
+  .tabbar{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:0 12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .tabbar .sort{margin-left:auto;padding-bottom:6px}
+  .tabs{display:flex;gap:4px}
+  /* on wide screens the row under the tabs only holds the match count, so drop its spacing when empty */
+  @media (min-width:901px){ .toolbar:has(#count:empty){margin:0} }
   .tab{border:0;background:none;padding:10px 14px;min-height:44px;font:inherit;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;transition:color .15s,border-color .15s}
   .tab:hover{color:var(--ink)}
   .tab[aria-pressed="true"]{color:var(--green);border-bottom-color:var(--green)}
-  .bubbles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-  .bubble{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:60px;padding:12px 14px 12px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;touch-action:manipulation;transition:background-color .15s,border-color .15s,transform .15s}
-  .bubble:hover{border-color:var(--green);background:var(--green-soft);transform:translateY(-1px)}
-  .bubble span{flex:none;font-size:13px;color:var(--green);background:var(--green-soft);border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums}
-  .bubble:hover span{background:#fff}
-  .ind-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
-  .ind-head h2{margin:0;font-size:20px}
-  .back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 14px;min-height:40px;font:inherit;font-size:14px;font-weight:600;color:var(--green);cursor:pointer}
-  .back:hover{background:var(--green-soft)}
-
   /* Saved tab: shortlist panel with copy + request */
   .shortlist{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:0 0 14px;padding:16px 18px;background:var(--gold-soft);border:1px solid #ecd9a6;border-radius:var(--radius)}
   .shortlist h2{margin:0 0 4px;font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:600;color:var(--ink)}
@@ -260,21 +252,20 @@
     .hero{padding-top:32px;padding-bottom:26px}
     .lede{font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
     .type{flex:1 1 140px}
+    .type.coach-box{flex:1 1 140px}
     .type.cta{order:-1;flex-basis:100%;justify-content:space-between;min-height:48px}   /* request button first on phones */
     .steps{flex-direction:column;gap:6px;margin-top:14px}
     .stats{display:none}   /* keeps mentors closer to the first screen */
     .stat{flex:1 1 0;min-width:0;padding:10px 12px}
     .stat b{font-size:24px}
     .toolbar{align-items:flex-start}
-    .sort{width:100%;justify-content:space-between}
+    .tabbar .sort{width:100%;justify-content:space-between;padding-top:8px}
     .sort select{flex:1;max-width:220px}
     .chip{min-height:36px}
     /* Two columns on phones: photo on top, text below, so each card stays narrow */
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .card-wrap .card-top{flex-direction:column;gap:8px}   /* photo on top so narrow phone cards don't squeeze names */
     .card-wrap .card-id{padding-right:0}
-    .bubbles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .bubble{font-size:14px;padding:10px 10px 10px 14px}
     .m-head{flex-direction:column;text-align:center;padding:68px 20px 22px}
     .m-head > div:not(.m-tools):not(.avatar-wrap){padding-right:0}
     .kbd-hint{display:none}
@@ -298,13 +289,13 @@
       <h1>Alumni Mentorship Program</h1>
       <p class="lede">Get paired with Cal Poly alumni and industry professionals who'll help you explore career paths, sharpen your career readiness skills, grow your network, and navigate the professional world with confidence. Meet remotely or in person.</p>
       <ol class="steps" aria-label="How it works">
-        <li><span><b>Browse</b> by industry, concentration or <button type="button" class="linkish" id="aff-jump">shared background</button></span></li>
+        <li><span><b>Browse</b> by industry, concentration or shared background</span></li>
         <li><span><b>Star</b> your favorites</span></li>
         <li><span><b>Apply</b> with your top 3 on the form</span></li>
       </ol>
       <div class="types">
-        <div class="type"><b>Young Alumni coaches</b><span>10 years of experience or less. Great for internships, recruiting and first jobs.</span></div>
-        <div class="type"><b>Executive coaches</b><span>Over 10 years of experience. Great for long-term career strategy and leadership.</span></div>
+        <div class="type coach-box"><b>Young Alumni coaches</b><span>10 years of experience or less. Great for internships, recruiting and first jobs.</span></div>
+        <div class="type coach-box"><b>Executive coaches</b><span>Over 10 years of experience. Great for long-term career strategy and leadership.</span></div>
         <a class="type cta" id="request-link" href="https://docs.google.com/forms/d/e/1FAIpQLScslUR5hpzBcoOJ6It9R8Nqf6j3NulS3wEp37-jg91ANwZ22A/viewform" target="_blank" rel="noopener">
           <b>Request a mentor</b>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -363,15 +354,10 @@
   </aside>
 
   <main>
-    <div class="tabs" role="group" aria-label="View">
-      <button type="button" class="tab" data-view="" aria-pressed="true">All mentors</button>
-      <button type="button" class="tab" data-view="industry" aria-pressed="false">By industry</button>
-      <button type="button" class="tab" data-view="saved" aria-pressed="false">Saved <span class="n" id="saved-n"></span></button>
-    </div>
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <button type="button" class="filters-btn" id="filters-btn" aria-controls="filters" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters <b id="filters-n" hidden></b></button>
-        <div class="count" id="count" aria-live="polite"></div>
+    <div class="tabbar">
+      <div class="tabs" role="group" aria-label="View">
+        <button type="button" class="tab" data-view="" aria-pressed="true">All mentors</button>
+        <button type="button" class="tab" data-view="saved" aria-pressed="false">Saved <span class="n" id="saved-n"></span></button>
       </div>
       <label class="sort" for="sort">Sort
         <select id="sort">
@@ -379,6 +365,12 @@
           <option value="az">Name (A–Z)</option>
         </select>
       </label>
+    </div>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button type="button" class="filters-btn" id="filters-btn" aria-controls="filters" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters <b id="filters-n" hidden></b></button>
+        <div class="count" id="count" aria-live="polite"></div>
+      </div>
     </div>
     <div class="chips-row" id="chips-row" hidden>
       <div class="chips" id="chips" role="group" aria-label="Active filters"></div>
@@ -396,11 +388,6 @@
       </div>
       <p class="sl-status" id="sl-status" role="status" aria-live="polite"></p>
     </section>
-    <div class="bubbles" id="bubbles" hidden></div>
-    <div class="ind-head" id="ind-head" hidden>
-      <button type="button" class="back" id="ind-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All industries</button>
-      <h2 id="ind-title"></h2>
-    </div>
     <div class="grid" id="grid"></div>
     <div class="empty-state" id="empty" hidden role="status">
       <b id="empty-title">No mentors match those filters</b>
@@ -587,8 +574,8 @@ async function loadLive(){
   }
 }
 
-function matches(m, skipInd){
-  if (!skipInd && !anyOf(state.ind, m.industries)) return false;
+function matches(m){
+  if (!anyOf(state.ind, m.industries)) return false;
   if (!anyOf(state.conc, m.concentrations)) return false;
   if (state.type && m.coachType !== state.type) return false;
   if (!anyOf(state.aff, m.affinities)) return false;
@@ -642,30 +629,19 @@ function render(){
     }
     return a.name.localeCompare(b.name);
   });
-  const byInd = state.view==="industry", picking = byInd && !state.ind.length;
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-pressed", t.dataset.view===state.view));
-  $("#bubbles").hidden = !picking;
-  $("#ind-head").hidden = !(byInd && state.ind.length);
-  $("#grid").hidden = picking;
-  $(".sort").hidden = picking || inSaved;
+  $(".sort").hidden = inSaved;
   $("#shortlist").hidden = !(inSaved && list.length);
   if (inSaved) updateShortlist();
-  if (picking){
-    const n = {};
-    for (const m of MENTORS) if (matches(m, true)) for (const t of m.industries) n[t] = (n[t]||0) + 1;
-    $("#bubbles").innerHTML = industryOptions().filter(t => n[t]).map(t =>
-      `<button type="button" class="bubble" data-ind="${esc(t)}">${esc(t)}<span aria-label="${n[t]} mentors">${n[t]}</span></button>`).join("");
-  }
-  if (byInd && state.ind.length) $("#ind-title").textContent = state.ind.join(", ");
-  current = picking ? [] : list.map(([,i])=>i);
-  $("#grid").innerHTML = picking ? "" : list.map(([m,i])=>card(m,i)).join("");
-  $("#empty").hidden = picking || list.length>0;
+  current = list.map(([,i])=>i);
+  $("#grid").innerHTML = list.map(([m,i])=>card(m,i)).join("");
+  $("#empty").hidden = list.length>0;
   if (!list.length){
     $("#empty-title").textContent = inSaved ? "No saved mentors yet" : "No mentors match those filters";
     $("#empty-text").textContent = inSaved ? "Tap the star on any mentor to keep them here. The application asks for your top 3, so this is where you narrow it down." : "Try a broader keyword or remove a filter or two.";
     $("#empty-clear").hidden = inSaved;
   }
-  $("#count").innerHTML = (picking || inSaved || list.length===MENTORS.length) ? "" : `<b>${list.length}</b> of ${MENTORS.length} mentors match`;
+  $("#count").innerHTML = (inSaved || list.length===MENTORS.length) ? "" : `<b>${list.length}</b> of ${MENTORS.length} mentors match`;
   $("#drawer-done").textContent = `Show ${list.length} mentor${list.length===1?"":"s"}`;
   $("#st-total").textContent = MENTORS.length;
   $("#st-open").textContent = MENTORS.filter(m=>seatsLeft(m)>0).length;
@@ -707,7 +683,7 @@ function readURL(){
   state.ind = fixIndustries(state.ind); state.conc = fixConcentrations(state.conc);
   if (![...$("#f-type").children].some(b => b.dataset.v===state.type)) state.type = "";
   const v = sp.get("view");
-  state.view = (v==="industry" || v==="saved") ? v : (sp.get("saved")==="1" ? "saved" : "");   // old ?saved=1 links open the Saved tab
+  state.view = (v==="saved" || sp.get("saved")==="1") ? "saved" : "";   // old ?saved=1 links open the Saved tab
   state.sort = sp.get("sort")==="az" ? sp.get("sort") : "open";
 }
 function syncControls(){
@@ -853,39 +829,8 @@ document.addEventListener("keydown", e => {
 $("#q").addEventListener("input", e => { state.q=e.target.value.trim(); render(); });
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
   state.view = t.dataset.view;
-  if (state.view==="industry"){ state.ind = []; syncControls(); }
   render();
 }));
-$("#bubbles").addEventListener("click", e => {
-  const b = e.target.closest(".bubble"); if (!b) return;
-  state.ind = [b.dataset.ind]; syncControls(); render();
-  window.scrollTo({top: $("main").getBoundingClientRect().top + scrollY - 12});
-  $("#ind-back").focus({preventScroll:true});
-});
-$("#ind-back").addEventListener("click", () => {
-  const was = state.ind[0]; state.ind = []; syncControls(); render();
-  const b = [...document.querySelectorAll(".bubble")].find(x => x.dataset.ind===was); (b || $(".tab[data-view=industry]")).focus();
-});
-/* ---- Saved tab: copy names for the form ---- */
-function updateShortlist(){
-  const all = savedList().map(([m])=>m), open = all.filter(m=>seatsLeft(m)>0), closed = all.length-open.length;
-  let note = "The application asks for your top 3 choices. Copy your picks, then paste them into the form.";
-  if (open.length>3) note = `You've starred ${open.length} open mentors. The application takes your top 3, so narrow it down, then copy.`;
-  if (closed) note += ` ${closed===1?"1 closed mentor":closed+" closed mentors"} won't be copied.`;
-  $("#sl-note").textContent = note + " Stars are saved on this device only.";
-  $("#sl-copy").disabled = !open.length;
-}
-$("#sl-request").href = FORM_URL;
-$("#sl-copy").addEventListener("click", async () => {
-  const open = savedList().map(([m])=>m).filter(m=>seatsLeft(m)>0);
-  const text = open.map((m,k)=>`${k+1}. ${m.name}`).join("\n");
-  try {
-    await navigator.clipboard.writeText(text);
-    $("#sl-status").textContent = `Copied ${open.length} name${open.length===1?"":"s"}. Paste them into the form.`;
-  } catch(e){
-    $("#sl-status").textContent = `Couldn't copy automatically. Your picks:\n${text}`;
-  }
-});
 /* multi-pick dropdowns: one open at a time; click outside or Esc closes it */
 function msPanel(k, open, refocus){
   $("#f-"+k).hidden = !open;
@@ -951,15 +896,6 @@ for (const ev of ["change","input","click"])
     if (ev==="click" && !e.target.closest("#f-type button")) return;
     state.view = "";
   }, true);
-/* "shared background" in the header opens the Affinity filter (inside the drawer on small screens) */
-$("#aff-jump").addEventListener("click", e => {
-  e.stopPropagation();   // otherwise the outside-click handler closes the panel right away
-  const small = matchMedia("(max-width:900px)").matches;
-  if (small) drawer(true);
-  for (const o of MULTI) msPanel(o.k, o.k==="aff");
-  setTimeout(() => { $("#aff-btn").scrollIntoView({block:"center"}); $("#aff-btn").focus({preventScroll:true}); }, small ? 80 : 0);
-});
-
 for (const m of MENTORS){ m.industries = fixIndustries(m.industries); m.affinities = fixAffinities(m.affinities); m.concentrations = fixConcentrations(m.concentrations); }   // backup list too
 readURL();
 fillFilters();
