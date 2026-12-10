@@ -726,10 +726,11 @@ function openModal(i){
       ${tagRow("Relevant OCOB concentrations", m.concentrations)}
       ${tagRow("Affinities", m.affinities)}
       <div class="m-section"><div class="m-label">Availability</div>
-        <div class="m-cap">${availPill(m)}${open ? "" : `<span class="m-cap-text">Not taking new mentees right now. Save this mentor to check back later, or use the arrows to find an open one.</span>`}</div>
+        <div class="m-cap">${availPill(m)}${open ? "" : `<span class="m-cap-text">Not taking new mentees right now. Star them to check back later, or see who's open in a similar field.</span>`}</div>
       </div>
       <div class="m-actions">
-        ${open?`<a class="btn primary" href="${esc(FORM_URL)}" target="_blank" rel="noopener">Request a mentor ↗</a>`:""}
+        ${open?`<a class="btn primary" href="${esc(FORM_URL)}" target="_blank" rel="noopener">Request a mentor ↗</a>`
+              :(t => `<button type="button" class="btn primary" data-similar="${esc(t)}">${t?`See open mentors in ${esc(t)}`:"Browse open mentors"}</button>`)(similarIndustry(m))}
         <button type="button" class="btn ghost save-btn" data-save="${i}" aria-pressed="${on}" aria-label="Save ${esc(m.name)}">${saveInner(on)}</button>
         ${m.linkedin?`<a class="btn ghost" href="${esc(m.linkedin)}" target="_blank" rel="noopener">View LinkedIn ↗</a>`:""}
         ${openIdx>=0 && current.length>1?`<span class="m-pos" aria-live="polite">${openIdx+1} of ${current.length}<span class="kbd-hint"> · use ← → to browse</span></span>`:""}
@@ -741,6 +742,26 @@ function openModal(i){
   document.body.style.overflow="hidden";
   $("#modal").scrollTop = 0; $("#overlay").scrollTop = 0;
   $("#modal .close").focus();
+}
+/* For a closed mentor: their first listed industry that has other open mentors ("" if none) */
+function similarIndustry(m){
+  const opts = industryOptions();
+  return m.industries.find(t => opts.includes(t) && MENTORS.some(o => o!==m && seatsLeft(o)>0 && o.industries.includes(t))) || "";
+}
+/* Close the popup first (Back runs asynchronously), then change filters, so the URL and Back stay correct */
+function closeThen(fn){
+  if (history.state && history.state.ampProfile){
+    addEventListener("popstate", () => setTimeout(fn, 0), {once:true});
+    history.back();
+  } else { closeProfile(); fn(); }
+}
+function showSimilar(t){
+  closeThen(() => {
+    Object.assign(state, {q:"", conc:[], aff:[], type:"", ind: t ? [t] : [], view:"", sort:"open"});
+    syncControls(); render();
+    $("main").scrollIntoView({block:"start"});
+    const first = $("#grid .card-link"); if (first) first.focus({preventScroll:true});
+  });
 }
 function showProfile(i){   // opened from the grid: add a history entry so Back closes it
   openModal(i);
@@ -793,6 +814,7 @@ $("#overlay").addEventListener("click", e => {
   if (e.target.id==="overlay" || e.target.closest(".close")) return closeProfile();
   const s = e.target.closest("[data-save]"); if (s) return toggleSave(+s.dataset.save);
   const n = e.target.closest("[data-nav]"); if (n) navModal(+n.dataset.nav);
+  const sim = e.target.closest("[data-similar]"); if (sim) showSimilar(sim.dataset.similar);
 });
 document.addEventListener("keydown", e => {
   if (!isOpen()) return;
