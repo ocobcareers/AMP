@@ -778,7 +778,7 @@ function openModal(i){
       ${tagRow("Relevant OCOB concentrations", m.concentrations)}
       ${tagRow("Affinities", m.affinities)}
       <div class="m-section"><div class="m-label">Availability</div>
-        <div class="m-cap">${availPill(m)}${open ? "" : `<span class="m-cap-text">Not taking new mentees right now. Star them to check back later, or see who's open in a similar field.</span>`}</div>
+        <div class="m-cap">${availPill(m)}</div>
       </div>
       <div class="m-actions">
         ${open?`<a class="btn primary" href="${esc(FORM_URL)}" target="_blank" rel="noopener">Request a mentor ↗</a>`
