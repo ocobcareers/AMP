@@ -50,7 +50,7 @@
   .type.cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
   /* Layout: filters sidebar (left) + results (right) */
-  .layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;padding-top:28px;padding-bottom:60px;align-items:start}
+  .layout{display:grid;grid-template-columns:284px minmax(0,1fr);gap:28px;padding-top:28px;padding-bottom:60px;align-items:start}
   aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px 8px;box-shadow:var(--shadow)}
   .aside-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;min-height:36px}
   .aside-head h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:0;color:var(--muted);font-weight:700}
@@ -74,6 +74,11 @@
   .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5}
   select{width:100%;appearance:none;padding:10px 32px 10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235d6b63' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;cursor:pointer;outline:none;text-overflow:ellipsis}
   select.active{border-color:var(--green);background-color:var(--green-soft);font-weight:600}
+  /* Coach type: jelly radio chips (the picked chip swells and wobbles, neighbors get nudged aside) */
+  .jelly{display:flex;flex-wrap:wrap;gap:8px}
+  .jelly button{min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;touch-action:manipulation;will-change:transform;transition:background-color .18s,border-color .18s,color .18s}
+  .jelly button:hover:not([aria-checked="true"]){border-color:#cfd8d1;background:var(--green-soft)}
+  .jelly button[aria-checked="true"]{background:var(--green);border-color:var(--green);color:#fff}
   .seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
   .seg button{flex:auto;border:0;background:none;padding:8px 6px;min-height:38px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);white-space:nowrap;transition:background-color .15s,color .15s}
   .seg button:hover{color:var(--ink)}
@@ -347,10 +352,10 @@
     </div>
     <div class="field">
       <span class="label" id="type-label">Coach type</span>
-      <div class="seg" id="f-type" role="group" aria-labelledby="type-label">
-        <button type="button" data-v="" class="on" aria-pressed="true">All</button>
-        <button type="button" data-v="Young Alumni" aria-pressed="false">Young Alumni</button>
-        <button type="button" data-v="Executive" aria-pressed="false">Executive</button>
+      <div class="jelly" id="f-type" role="radiogroup" aria-labelledby="type-label">
+        <button type="button" role="radio" data-v="" aria-checked="true" tabindex="0">All</button>
+        <button type="button" role="radio" data-v="Young Alumni" aria-checked="false" tabindex="-1">Young Alumni</button>
+        <button type="button" role="radio" data-v="Executive" aria-checked="false" tabindex="-1">Executive</button>
       </div>
     </div>
     <div class="field ms" id="ind-ms">
@@ -735,7 +740,7 @@ function syncControls(){
   $("#q").value = state.q;
   for (const {k} of MULTI) $("#f-"+k).querySelectorAll("input").forEach(x => x.checked = state[k].includes(x.value));
   $("#sort").value = state.sort;
-  [...$("#f-type").children].forEach(x => { const on = x.dataset.v===state.type; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  [...$("#f-type").children].forEach(x => { const on = x.dataset.v===state.type; x.setAttribute("aria-checked", on); x.tabIndex = on ? 0 : -1; });
 }
 
 /* ---- profile popup with Previous / Next (browse without closing) ---- */
@@ -911,9 +916,38 @@ for (const {k} of MULTI){
 document.addEventListener("click", e => {
   for (const {k} of MULTI) if (!$("#f-"+k).hidden && !e.target.closest("#"+k+"-ms")) msPanel(k, false);
 });
-$("#f-type").addEventListener("click", e => {
-  const b=e.target.closest("button"); if(!b) return;
-  state.type=b.dataset.v; syncControls(); render();
+/* Jelly radio: settings named after the component's props */
+const JELLY = {swell:.2, barge:6, shrink:.05, jelly:1, bounce:.25, stagger:22};
+function jelly(idx){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const {swell:S, barge:B, shrink:K, jelly:J, bounce:O, stagger:T} = JELLY;
+  [...$("#f-type").children].forEach((b, j) => {
+    const d = j - idx;
+    if (!d) b.animate([                       // picked chip: swell, squash, settle
+        {transform:"scale(1,1)"},
+        {transform:`scale(${1+S},${1-S*.5})`, offset:.22},
+        {transform:`scale(${1-S*.35*J},${1+S*.35*J})`, offset:.48},
+        {transform:`scale(${1+S*O*.5},${1-S*O*.3})`, offset:.74},
+        {transform:"scale(1,1)"}], {duration:520, easing:"ease-out"});
+    else b.animate([                          // neighbors: pushed away, slightly smaller, then spring back
+        {transform:"none"},
+        {transform:`translateX(${Math.sign(d)*B/Math.abs(d)}px) scale(${1-K})`, offset:.3},
+        {transform:`translateX(${-Math.sign(d)*B*O/Math.abs(d)}px)`, offset:.66},
+        {transform:"none"}], {duration:460, delay:T*Math.abs(d), easing:"ease-out"});
+  });
+}
+function pickType(b){
+  if (!b || b.dataset.v===state.type) return;
+  state.type = b.dataset.v; syncControls(); render();
+  jelly([...$("#f-type").children].indexOf(b));
+}
+$("#f-type").addEventListener("click", e => pickType(e.target.closest("button")));
+$("#f-type").addEventListener("keydown", e => {   // radio keys: arrows move the choice
+  const bs = [...$("#f-type").children], i = bs.indexOf(e.target.closest("button")); if (i<0) return;
+  const step = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key]; if (!step) return;
+  e.preventDefault();
+  if (state.view==="saved") state.view = "";   // same rule as the other filters
+  const b = bs[(i + step + bs.length) % bs.length]; pickType(b); b.focus();
 });
 $("#chips").addEventListener("click", e => {
   const c = e.target.closest(".chip"); if (!c) return;
