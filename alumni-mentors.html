@@ -838,6 +838,14 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
   state.view = t.dataset.view;
   render();
 }));
+/* Keep stars in step if they change in another open tab, or when the browser restores an old copy of this page */
+function syncSaved(){
+  try { saved = new Set(JSON.parse(localStorage.getItem(SAVE_KEY) || "[]")); } catch(e){ return; }
+  render(); showSavedCount();
+  if (isOpen() && openI>=0) openModal(openI);
+}
+addEventListener("storage", e => { if (e.key===SAVE_KEY || e.key===null) syncSaved(); });
+addEventListener("pageshow", e => { if (e.persisted) syncSaved(); });
 /* multi-pick dropdowns: one open at a time; click outside or Esc closes it */
 function msPanel(k, open, refocus){
   $("#f-"+k).hidden = !open;
