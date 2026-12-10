@@ -705,9 +705,7 @@ function openModal(i){
       ${tagRow("Relevant OCOB concentrations", m.concentrations)}
       ${tagRow("Affinities", m.affinities)}
       <div class="m-section"><div class="m-label">Availability</div>
-        <div class="m-cap">${availPill(m)}<span class="m-cap-text">${open
-          ? "Taking new mentees this term."
-          : "Not taking new mentees right now. Save this mentor to check back later, or use the arrows to find an open one."}</span></div>
+        <div class="m-cap">${availPill(m)}${open ? "" : `<span class="m-cap-text">Not taking new mentees right now. Save this mentor to check back later, or use the arrows to find an open one.</span>`}</div>
       </div>
       <div class="m-actions">
         <button type="button" class="btn ghost save-btn" data-save="${i}" aria-pressed="${on}" aria-label="Save ${esc(m.name)}">${saveInner(on)}</button>
