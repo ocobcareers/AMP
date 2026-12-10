@@ -218,6 +218,10 @@
   .avail{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;margin:0 auto 14px}
   .avail i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
   .avail.open{background:#e3f3e8;color:#1d7a43}
+  /* Open dot: a soft ring ripples out from it. Turned off by the reduced-motion setting below. */
+  .avail.open i{position:relative}
+  .avail.open i::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;opacity:0;animation:pulse 1.8s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(1);opacity:.6}70%,100%{transform:scale(2.8);opacity:0}}
   .avail.low{background:#fdf1d8;color:#9a6a00}
   .avail.full{background:#f1eeee;color:#8a5a5a}
   /* Closed mentors: greyed out but still readable (text stays above 4.5:1 contrast) and clickable */
