@@ -385,7 +385,6 @@
     <section class="shortlist" id="shortlist" aria-labelledby="sl-title" hidden>
       <div>
         <h2 id="sl-title">Your shortlist</h2>
-        <p id="sl-note"></p>
       </div>
       <div class="sl-actions">
         <a class="btn primary" id="sl-request" target="_blank" rel="noopener">Request a mentor ↗</a>
@@ -493,7 +492,7 @@ function toggleSave(i){
   showSavedCount();
   // On the Saved tab, unstarring removes the card (unless a profile is open, so its arrows keep working)
   if (state.view==="saved"){
-    if (isOpen()) return updateShortlist();
+    if (isOpen()) return;
     // keep keyboard focus near where it was after the card disappears
     const wraps = [...document.querySelectorAll("#grid .card-wrap")];
     const at = wraps.findIndex(w => w.contains(document.activeElement));
@@ -634,7 +633,6 @@ function render(){
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-pressed", t.dataset.view===state.view));
   $(".sort").hidden = inSaved;
   $("#shortlist").hidden = !(inSaved && list.length);
-  if (inSaved) updateShortlist();
   current = list.map(([,i])=>i);
   $("#grid").innerHTML = list.map(([m,i])=>card(m,i)).join("");
   $("#empty").hidden = list.length>0;
@@ -833,14 +831,6 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
   state.view = t.dataset.view;
   render();
 }));
-/* ---- Saved tab: shortlist note ---- */
-function updateShortlist(){
-  const all = savedList().map(([m])=>m), open = all.filter(m=>seatsLeft(m)>0), closed = all.length-open.length;
-  let note = "The application asks for your top 3 choices. Enter their names on the form.";
-  if (open.length>3) note = `You've starred ${open.length} open mentors. The application takes your top 3, so narrow it down.`;
-  if (closed) note += ` ${closed===1?"1 of your picks is closed":closed+" of your picks are closed"} and can't take new mentees.`;
-  $("#sl-note").textContent = note + " Stars are saved on this device only.";
-}
 $("#sl-request").href = FORM_URL;
 /* Keep stars in step if they change in another open tab, or when the browser restores an old copy of this page */
 function syncSaved(){
