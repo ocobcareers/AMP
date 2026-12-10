@@ -729,6 +729,7 @@ function openModal(i){
         <div class="m-cap">${availPill(m)}${open ? "" : `<span class="m-cap-text">Not taking new mentees right now. Save this mentor to check back later, or use the arrows to find an open one.</span>`}</div>
       </div>
       <div class="m-actions">
+        ${open?`<a class="btn primary" href="${esc(FORM_URL)}" target="_blank" rel="noopener">Request a mentor ↗</a>`:""}
         <button type="button" class="btn ghost save-btn" data-save="${i}" aria-pressed="${on}" aria-label="Save ${esc(m.name)}">${saveInner(on)}</button>
         ${m.linkedin?`<a class="btn ghost" href="${esc(m.linkedin)}" target="_blank" rel="noopener">View LinkedIn ↗</a>`:""}
         ${openIdx>=0 && current.length>1?`<span class="m-pos" aria-live="polite">${openIdx+1} of ${current.length}<span class="kbd-hint"> · use ← → to browse</span></span>`:""}
