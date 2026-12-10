@@ -127,14 +127,12 @@
   /* Green underline grows from the middle outward on hover (and keyboard focus); stays on the current tab */
   .tab::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--green);transform:scaleX(0);transform-origin:center;transition:transform .22s ease-out}
   .tab:hover::after,.tab:focus-visible::after,.tab[aria-pressed="true"]::after{transform:scaleX(1)}
-  /* Saved tab: shortlist panel with copy + request */
+  /* Saved tab: shortlist panel with request button */
   .shortlist{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:0 0 14px;padding:16px 18px;background:var(--gold-soft);border:1px solid #ecd9a6;border-radius:var(--radius)}
   .shortlist h2{margin:0 0 4px;font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:600;color:var(--ink)}
   .shortlist p{margin:0;font-size:14px;line-height:1.5;color:#4a3d12;max-width:560px}
   .sl-actions{display:flex;gap:10px;flex-wrap:wrap}
   .btn:disabled{background:#e9ecea;border-color:#e9ecea;color:#5f6a64;cursor:not-allowed}
-  .sl-status{flex-basis:100%;font-size:14px;font-weight:600;color:var(--green);white-space:pre-line}
-  .sl-status:empty{display:none}
   .tab .n{font-variant-numeric:tabular-nums}
 
   /* Grid + cards */
@@ -390,10 +388,8 @@
         <p id="sl-note"></p>
       </div>
       <div class="sl-actions">
-        <button type="button" class="btn ghost" id="sl-copy">Copy names</button>
         <a class="btn primary" id="sl-request" target="_blank" rel="noopener">Request a mentor ↗</a>
       </div>
-      <p class="sl-status" id="sl-status" role="status" aria-live="polite"></p>
     </section>
     <div class="grid" id="grid"></div>
     <div class="empty-state" id="empty" hidden role="status">
@@ -497,7 +493,6 @@ function toggleSave(i){
   showSavedCount();
   // On the Saved tab, unstarring removes the card (unless a profile is open, so its arrows keep working)
   if (state.view==="saved"){
-    $("#sl-status").textContent = "";
     if (isOpen()) return updateShortlist();
     // keep keyboard focus near where it was after the card disappears
     const wraps = [...document.querySelectorAll("#grid .card-wrap")];
@@ -838,26 +833,15 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
   state.view = t.dataset.view;
   render();
 }));
-/* ---- Saved tab: copy names for the form ---- */
+/* ---- Saved tab: shortlist note ---- */
 function updateShortlist(){
   const all = savedList().map(([m])=>m), open = all.filter(m=>seatsLeft(m)>0), closed = all.length-open.length;
-  let note = "The application asks for your top 3 choices. Copy your picks, then paste them into the form.";
-  if (open.length>3) note = `You've starred ${open.length} open mentors. The application takes your top 3, so narrow it down, then copy.`;
-  if (closed) note += ` ${closed===1?"1 closed mentor":closed+" closed mentors"} won't be copied.`;
+  let note = "The application asks for your top 3 choices. Enter their names on the form.";
+  if (open.length>3) note = `You've starred ${open.length} open mentors. The application takes your top 3, so narrow it down.`;
+  if (closed) note += ` ${closed===1?"1 of your picks is closed":closed+" of your picks are closed"} and can't take new mentees.`;
   $("#sl-note").textContent = note + " Stars are saved on this device only.";
-  $("#sl-copy").disabled = !open.length;
 }
 $("#sl-request").href = FORM_URL;
-$("#sl-copy").addEventListener("click", async () => {
-  const open = savedList().map(([m])=>m).filter(m=>seatsLeft(m)>0);
-  const text = open.map((m,k)=>`${k+1}. ${m.name}`).join("\n");
-  try {
-    await navigator.clipboard.writeText(text);
-    $("#sl-status").textContent = `Copied ${open.length} name${open.length===1?"":"s"}. Paste them into the form.`;
-  } catch(e){
-    $("#sl-status").textContent = `Couldn't copy automatically. Your picks:\n${text}`;
-  }
-});
 /* Keep stars in step if they change in another open tab, or when the browser restores an old copy of this page */
 function syncSaved(){
   try { saved = new Set(JSON.parse(localStorage.getItem(SAVE_KEY) || "[]")); } catch(e){ return; }
