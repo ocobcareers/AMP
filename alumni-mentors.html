@@ -137,7 +137,6 @@
   .shortlist h2{margin:0 0 4px;font-family:Georgia,"Times New Roman",serif;font-size:19px;font-weight:600;color:var(--ink)}
   .shortlist p{margin:0;font-size:14px;line-height:1.5;color:#4a3d12;max-width:560px}
   .sl-actions{display:flex;gap:10px;flex-wrap:wrap}
-  .sl-actions .btn{min-height:44px}
   .btn:disabled{background:#e9ecea;border-color:#e9ecea;color:#5f6a64;cursor:not-allowed}
   .sl-status{flex-basis:100%;font-size:14px;font-weight:600;color:var(--green);white-space:pre-line}
   .sl-status:empty{display:none}
@@ -219,8 +218,9 @@
   .m-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
   .m-bio p{margin:0 0 12px;line-height:1.62;color:#2c3832}
   .m-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:18px;border-top:1px solid var(--line)}
-  .btn{padding:11px 18px;border-radius:999px;font-weight:600;text-decoration:none;font-size:14px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--green);cursor:pointer}
-  .btn.primary{background:var(--green);color:#fff}
+  .btn{padding:11px 18px;border-radius:999px;font-weight:600;text-decoration:none;font-size:14px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--green);cursor:pointer;min-height:44px;touch-action:manipulation}
+  .btn.primary{background:var(--green);color:#fff;transition:background-color .15s}
+  .btn.primary:hover{background:var(--green-2);border-color:var(--green-2)}
   .btn.ghost{background:#fff;color:var(--green)}
 
   .avail{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;margin:0 auto 14px}
@@ -931,6 +931,13 @@ $("#drawer-done").addEventListener("click", () => drawer(false));
 document.addEventListener("keydown", e => { if (e.key==="Escape" && drawerOpen() && !isOpen()) drawer(false); });
 matchMedia("(min-width:901px)").addEventListener("change", e => { if (e.matches && drawerOpen()) drawer(false); });
 $("#empty-clear").addEventListener("click", () => { clearAll(); $("#q").focus(); });
+/* Filters don't apply to the shortlist, so touching one on the Saved tab goes back to All mentors */
+for (const ev of ["change","input","click"])
+  $("#filters").addEventListener(ev, e => {
+    if (state.view!=="saved") return;
+    if (ev==="click" && !e.target.closest("#f-type button")) return;
+    state.view = "";
+  }, true);
 /* "shared background" in the header opens the Affinity filter (inside the drawer on small screens) */
 $("#aff-jump").addEventListener("click", e => {
   e.stopPropagation();   // otherwise the outside-click handler closes the panel right away
