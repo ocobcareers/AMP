@@ -838,6 +838,26 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
   state.view = t.dataset.view;
   render();
 }));
+/* ---- Saved tab: copy names for the form ---- */
+function updateShortlist(){
+  const all = savedList().map(([m])=>m), open = all.filter(m=>seatsLeft(m)>0), closed = all.length-open.length;
+  let note = "The application asks for your top 3 choices. Copy your picks, then paste them into the form.";
+  if (open.length>3) note = `You've starred ${open.length} open mentors. The application takes your top 3, so narrow it down, then copy.`;
+  if (closed) note += ` ${closed===1?"1 closed mentor":closed+" closed mentors"} won't be copied.`;
+  $("#sl-note").textContent = note + " Stars are saved on this device only.";
+  $("#sl-copy").disabled = !open.length;
+}
+$("#sl-request").href = FORM_URL;
+$("#sl-copy").addEventListener("click", async () => {
+  const open = savedList().map(([m])=>m).filter(m=>seatsLeft(m)>0);
+  const text = open.map((m,k)=>`${k+1}. ${m.name}`).join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    $("#sl-status").textContent = `Copied ${open.length} name${open.length===1?"":"s"}. Paste them into the form.`;
+  } catch(e){
+    $("#sl-status").textContent = `Couldn't copy automatically. Your picks:\n${text}`;
+  }
+});
 /* Keep stars in step if they change in another open tab, or when the browser restores an old copy of this page */
 function syncSaved(){
   try { saved = new Set(JSON.parse(localStorage.getItem(SAVE_KEY) || "[]")); } catch(e){ return; }
