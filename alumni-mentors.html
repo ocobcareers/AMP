@@ -50,10 +50,13 @@
   .aside-head h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:0;color:var(--muted);font-weight:700}
   .aside-tools{display:flex;align-items:center;gap:8px}
   .field{margin-bottom:18px}
-  /* Concentration checkboxes: pick as many as you like */
-  fieldset.field{border:0;padding:0;margin:0 0 18px;min-width:0}
-  fieldset.field legend{padding:0}
-  .checks{display:flex;flex-direction:column;gap:2px}
+  /* Concentration: a dropdown that allows several picks */
+  .ms{position:relative}
+  .ms-btn{width:100%;display:block;text-align:left;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;padding:10px 32px 10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235d6b63' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ms-btn[aria-expanded="true"]{border-color:var(--green);box-shadow:0 0 0 3px rgba(21,71,52,.12)}
+  .ms-btn.active{border-color:var(--green);background-color:var(--green-soft);font-weight:600}
+  .ms-panel{margin-top:6px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:var(--shadow);max-height:264px;overflow:auto}
+  .checks{display:flex;flex-direction:column;gap:0}
   .field .checks label.check{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;margin:0;border-radius:10px;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer}
   .field .checks label.check:hover{background:var(--green-soft)}
   .check input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--green);cursor:pointer}
@@ -320,7 +323,11 @@
       </div>
     </div>
     <div class="field"><label for="f-ind">Industry</label><select id="f-ind"></select></div>
-    <fieldset class="field"><legend class="label">OCOB concentration <small style="font-weight:400;color:var(--muted)">(pick any)</small></legend><div class="checks" id="f-conc"></div></fieldset>
+    <div class="field ms" id="conc-ms">
+      <span class="label" id="conc-label">OCOB concentration</span>
+      <button type="button" class="ms-btn" id="conc-btn" aria-expanded="false" aria-controls="f-conc" aria-labelledby="conc-label conc-btn">All concentrations</button>
+      <div class="ms-panel checks" id="f-conc" role="group" aria-labelledby="conc-label" hidden></div>
+    </div>
     <div class="field"><label for="f-aff">Affinity</label><select id="f-aff"></select></div>
     <button type="button" class="drawer-done" id="drawer-done">Show results</button>
   </aside>
@@ -605,6 +612,9 @@ function render(){
   $("#st-ind").textContent = industryOptions().length;
   $("#saved-wrap").classList.toggle("on", state.saved);
   for (const [id,k] of SELECTS) $(id).classList.toggle("active", !!state[k]);
+  const nc = state.conc.length;
+  $("#conc-btn").textContent = !nc ? "All concentrations" : nc===1 ? state.conc[0] : `${state.conc[0]} +${nc-1} more`;
+  $("#conc-btn").classList.toggle("active", nc>0);
   renderChips();
   syncURL();
 }
@@ -776,6 +786,17 @@ $("#ind-back").addEventListener("click", () => {
   const b = [...document.querySelectorAll(".bubble")].find(x => x.dataset.ind===was); (b || $(".tab[data-view=industry]")).focus();
 });
 $("#f-saved").addEventListener("change", e => { state.saved=e.target.checked; render(); });
+/* concentration dropdown: open/close, click outside or Esc closes it */
+function concPanel(open, refocus){
+  $("#f-conc").hidden = !open;
+  $("#conc-btn").setAttribute("aria-expanded", open);
+  if (refocus) $("#conc-btn").focus();
+}
+$("#conc-btn").addEventListener("click", () => concPanel($("#f-conc").hidden));
+document.addEventListener("click", e => { if (!$("#f-conc").hidden && !e.target.closest("#conc-ms")) concPanel(false); });
+$("#conc-ms").addEventListener("keydown", e => {
+  if (e.key==="Escape" && !$("#f-conc").hidden){ e.stopPropagation(); concPanel(false, true); }
+});
 $("#f-conc").addEventListener("change", () => {
   state.conc = [...$("#f-conc").querySelectorAll("input:checked")].map(x => x.value); render();
 });
