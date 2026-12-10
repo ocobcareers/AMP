@@ -502,7 +502,18 @@ function toggleSave(i){
   document.querySelectorAll(`[data-save="${i}"]`).forEach(b => { b.setAttribute("aria-pressed", on); b.innerHTML = saveInner(on); });
   showSavedCount();
   // On the Saved tab, unstarring removes the card (unless a profile is open, so its arrows keep working)
-  if (state.view==="saved"){ $("#sl-status").textContent = ""; if (!isOpen()) render(); else updateShortlist(); }
+  if (state.view==="saved"){
+    $("#sl-status").textContent = "";
+    if (isOpen()) return updateShortlist();
+    // keep keyboard focus near where it was after the card disappears
+    const wraps = [...document.querySelectorAll("#grid .card-wrap")];
+    const at = wraps.findIndex(w => w.contains(document.activeElement));
+    render();
+    if (at >= 0){
+      const stars = document.querySelectorAll("#grid .card-wrap .save");
+      (stars[Math.min(at, stars.length-1)] || $('.tab[data-view="saved"]')).focus();
+    }
+  }
 }
 
 /* ---- availability ---- */
@@ -796,7 +807,9 @@ function hideModal(){
   $("#overlay").classList.remove("open");
   $("#overlay").setAttribute("aria-hidden","true");
   document.body.style.overflow="";
-  const back = (lastCard && document.body.contains(lastCard) && lastCard !== document.body) ? lastCard : $(`.card[data-i="${openI}"] .card-link`);
+  if (state.view==="saved") render();   // drop anyone unstarred while their profile was open
+  const back = (lastCard && document.body.contains(lastCard) && lastCard !== document.body) ? lastCard
+             : ($(`.card[data-i="${openI}"] .card-link`) || (state.view==="saved" ? $('.tab[data-view="saved"]') : null));
   if (back) back.focus();
   openI = -1;
 }
