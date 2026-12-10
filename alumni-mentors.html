@@ -21,7 +21,7 @@
   header{background:var(--green);color:#fff;position:relative;overflow:hidden}
   header::after{content:"";position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;
     background:radial-gradient(circle,rgba(189,139,19,.35),rgba(189,139,19,0) 70%)}
-  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+  .wrap{max-width:1360px;margin:0 auto;padding:0 24px}
   .hero{padding-top:44px;padding-bottom:36px;position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
   .hero-text{flex:1 1 520px;min-width:0}
   .stats{display:flex;gap:8px}
@@ -44,7 +44,7 @@
   .type.cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
   /* Layout: filters sidebar (left) + results (right) */
-  .layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:32px;padding-top:28px;padding-bottom:60px;align-items:start}
+  .layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;padding-top:28px;padding-bottom:60px;align-items:start}
   aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px 8px;box-shadow:var(--shadow)}
   .aside-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;min-height:36px}
   .aside-head h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:0;color:var(--muted);font-weight:700}
@@ -115,10 +115,10 @@
 
   /* Grid + cards */
   main{min-width:0}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
   .card-wrap{position:relative;display:flex}
   .card-wrap > .card{flex:1}
-  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;cursor:pointer;
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;cursor:pointer;
         box-shadow:var(--shadow);display:flex;flex-direction:column;text-align:left;transition:transform .18s ease-out,box-shadow .18s ease-out,border-color .18s;width:100%;touch-action:manipulation}
   .card-wrap:hover .card{transform:translateY(-2px);box-shadow:0 2px 4px rgba(16,32,24,.06),0 14px 30px rgba(16,32,24,.10);border-color:#cfd8d1}
   .card-wrap:hover .save{transform:translateY(-2px)}
@@ -130,8 +130,9 @@
   /* Compact cards: star only, top-right corner, with room kept clear for it */
   .card-wrap .save{left:auto;bottom:auto;right:4px;top:4px;width:44px;padding:0;justify-content:center}
   .card-wrap .save span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .card-wrap .card-top{margin-bottom:0}
-  .card-wrap .card-id{padding-right:28px}
+  /* Photo on top, text below at full card width, so narrow cards don't squeeze names */
+  .card-wrap .card-top{margin-bottom:0;flex-direction:column;gap:8px}
+  .card-wrap .card-id{padding-right:0}
   .card:active{transform:translateY(0) scale(.99)}
   /* The name button stretches over the whole card, so the card is clickable but the name stays a real heading */
   .card-link{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
@@ -142,12 +143,13 @@
   .card-status{display:inline-block;margin:6px 0 0;padding:2px 8px;border-radius:999px;background:#e3e5e2;color:#4f5753;font-size:12px;font-weight:600;line-height:1.4}
   /* Shown only if the live sheet can't load and the page falls back to its saved copy */
   .stale-note{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--gold-soft);color:#5c4a12;font-size:14px;line-height:1.45}
-  .card-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .card-top{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
   .card-id{flex:1;min-width:0}
-  .card-name{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.25;margin:0 0 3px;color:var(--ink);font-weight:600}
+  .card-name{font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.25;margin:0 0 3px;color:var(--ink);font-weight:600}
   .card-role{font-size:14px;line-height:1.35;margin:0;color:var(--ink);font-weight:600}
   .card-co{font-size:14px;line-height:1.35;margin:2px 0 0;color:var(--muted)}
   .avatar-wrap{position:relative;width:48px;height:48px;flex:none}
+  .card .avatar-wrap{width:40px;height:40px}
   .avatar{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:600;color:#fff;overflow:hidden;
           font-family:Georgia,serif;letter-spacing:.02em}
   .avatar img{width:100%;height:100%;object-fit:cover}
@@ -235,7 +237,12 @@
     .sort{width:100%;justify-content:space-between}
     .sort select{flex:1;max-width:220px}
     .chip{min-height:36px}
-    .grid{grid-template-columns:1fr;gap:14px}
+    /* Two columns on phones: photo on top, text below, so each card stays narrow */
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .card-name{font-size:15px}
+    .card-role,.card-co{font-size:13px}
+    .bubbles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .bubble{font-size:14px;padding:10px 10px 10px 14px}
     .m-head{flex-direction:column;text-align:center;padding:68px 20px 22px}
     .m-head > div:not(.m-tools):not(.avatar-wrap){padding-right:0}
     .kbd-hint{display:none}
