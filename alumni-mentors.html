@@ -596,7 +596,11 @@ function toMentors(rows){
     };
   }).sort((a,b)=>a.name.localeCompare(b.name));
 }
-async function loadLive(){
+// Background checks (bg=true) wait while the student is mid-action, and only redraw when the sheet changed.
+let liveSig = "";
+const busy = () => isOpen() || removing.size > 0 || !!document.querySelector('.ms-btn[aria-expanded="true"]');
+async function loadLive(bg){
+  if (bg && busy()) return;
   try{
     if (!SHEET_CSV_URL) throw new Error("no live link");
     const res = await fetch(SHEET_CSV_URL, {cache:"no-store"});
@@ -605,6 +609,10 @@ async function loadLive(){
     // The sheet briefly shows a placeholder while its import reloads. Never show that to students.
     if (fresh.length < 10 || fresh.some(m => /waiting for access|allow access|#ref|#n\/a|loading/i.test(m.name)))
       throw new Error("sheet mid-refresh");
+    const sig = JSON.stringify(fresh);
+    if (bg && (sig === liveSig || busy())) return;
+    liveSig = sig;
+    $("#stale").hidden = true;
     const wasOpen = isOpen() ? slug(MENTORS[openI].name) : "";
     MENTORS.splice(0, MENTORS.length, ...fresh);
     fillFilters(); render(); showSavedCount();
@@ -616,6 +624,7 @@ async function loadLive(){
       if (j>=0) openModal(j);
     }
   }catch(e){   // keep the backup list on screen, but say it may be out of date
+    if (bg) return;   // a missed background check just waits for the next one
     const d = new Date(SYNCED_AT).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
     $("#stale").textContent = `Live availability couldn't load, so this is the mentor list saved on ${d}. Some statuses may be out of date. Refresh to try again.`;
     $("#stale").hidden = false;
@@ -999,6 +1008,9 @@ showSavedCount();
   if (i>=0) openModal(i);
 }
 loadLive();
+// Pick up sheet changes without a reload: check every minute while the tab is visible, and on coming back to it.
+setInterval(() => { if (!document.hidden) loadLive(true); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLive(true); });
 </script>
 </body>
 </html>
