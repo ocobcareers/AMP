@@ -438,7 +438,12 @@ function avatar(m){
 const uniq = key => [...new Set(MENTORS.flatMap(m=>m[key]))].filter(Boolean).sort((a,b)=>a.localeCompare(b));
 /* Industries are free text on the mentor form. Merge near-duplicates, and only offer
    industries at least 2 mentors share (one-offs still show on profiles and match search). */
-const IND_ALIAS = {"aerospace":"Aerospace & Defense","aerospace / manufacturing":"Aerospace & Defense","aviation / defense":"Aerospace & Defense"};
+const IND_ALIAS = {"aerospace":"Aerospace & Defense","aerospace / manufacturing":"Aerospace & Defense","aviation / defense":"Aerospace & Defense",
+  "information systems / informational technology":"Information Systems / IT",
+  "grad school (mba)":"Grad School / MBA",
+  "human resources":"Human Resources & Recruiting","recruitment":"Human Resources & Recruiting",
+  "entrepreneurship / start-up":"Entrepreneurship / Startups",
+  "product development":"Product Management","product planning":"Product Management"};
 const AFF_HIDE = new Set(["automotive-minded students","cal poly masters in taxation graduate"]);
 const fixAffinities = arr => arr.filter(t => !AFF_HIDE.has(t.toLowerCase()));
 const CONC_ALIAS = {"information systems":"Information Systems / MIS","management & hr":"Management & Human Resources"};
