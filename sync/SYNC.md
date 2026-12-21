@@ -38,7 +38,8 @@ Edit `alumni-mentors.html`, commit, and push `main`. GitHub Pages redeploys in a
 - Hidden tabs **Import - Capacity** and **Import - Details** use IMPORTRANGE formulas in row 1 that
   point at the internal tracker's ID.
   - Capacity pulls Mentor Capacity A, C:D, H (status, with spot counts removed: "3 OPEN" becomes
-    "OPEN", "OVERBOOKED" becomes "FULL"), and I:J (On Leave, Hide from Student Page).
+    "OPEN", "OVERBOOKED" becomes "FULL"), and J:K (On Leave, Hide from Student Page). Column I is
+    Pairing Factors (private), so never widen this range to include it.
   - Details pulls Mentor Details A, E, F, S, J, K, G, M, T (name, job title, company, LinkedIn,
     industries, concentrations, bio, affinities, coach type).
 - The **Mentors** tab filters out hidden mentors and joins the two import tabs. Its columns are:
