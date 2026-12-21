@@ -38,7 +38,6 @@ for r in rows[1:]:
         "domain": prev.get("domain", ""), "linkedin": linkedin_url(g(r, "linkedin")),
         "industries": split_list(g(r, "industries")), "concentrations": split_list(g(r, "concentrations")),
         "roles": prev.get("roles", []), "affinities": split_list(g(r, "affinities")),
-        "coachType": clean(g(r, "coach type")),
         "bio": [clean(p) for p in re.split(r"\n\s*\n", str(g(r, "bio")).strip()) if clean(p)],
         "photo": prev.get("photo", ""),
         "paused": clean(g(r, "on leave")).lower() == "true" or "ON LEAVE" in status.upper(),
