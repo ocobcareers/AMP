@@ -16,7 +16,10 @@
   }
   *{box-sizing:border-box}
   [hidden]{display:none!important}
-  body{margin:0;font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  /* Bounce-scrolling past the top shows green (matches the header); past the bottom shows the page beige */
+  html{background:var(--green)}
+  html.scrolled{background:var(--bg)}
+  body{min-height:100vh;margin:0;font-family:ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
   button,select,input{font:inherit;color:inherit}
   a{color:inherit}
 
@@ -962,6 +965,9 @@ function showPage(){   // used only if live data can't load
   if (i>=0) openModal(i);
 }
 loadLive();
+// Overscroll color: green near the top, beige once scrolled down (see html.scrolled in the CSS)
+const markScrolled = () => document.documentElement.classList.toggle("scrolled", scrollY > innerHeight / 2);
+addEventListener("scroll", markScrolled, {passive:true}); markScrolled();
 // Pick up sheet changes without a reload: check every minute while the tab is visible, and on coming back to it.
 setInterval(() => { if (!document.hidden) loadLive(true); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLive(true); });
